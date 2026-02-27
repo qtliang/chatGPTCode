@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>导航网站</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <style>
+      body { margin: 0; font-family: 'PingFang SC','Microsoft YaHei',sans-serif; background: #f5f7fb; }
+      .header { background: linear-gradient(120deg, #3f5efb, #6f86ff); color: #fff; padding: 16px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+      .brand { font-size: 22px; font-weight: 700; }
+      .main { padding: 20px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+      .site-link { text-decoration:none; display:block; border:1px solid #ebeef5; border-radius:10px; padding:10px 12px; margin-bottom:10px; transition:.2s; }
+      .site-link:hover { border-color:#3f5efb; transform:translateY(-2px); box-shadow: 0 8px 16px rgba(63,94,251,.12); }
+      .site-name { color:#111827; font-weight:600; }
+      .site-desc { color:#6b7280; font-size:13px; margin-top:4px; }
+      @media (max-width: 768px){ .header{flex-direction:column; align-items:stretch; padding:14px;} }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header class="header">
+        <div class="brand">星河导航</div>
+        <el-input v-model="keyword" placeholder="搜索站点..." clearable style="max-width:340px"></el-input>
+      </header>
+
+      <main class="main">
+        <div class="grid">
+          <el-card v-for="category in filteredCategories" :key="category.name" shadow="hover">
+            <template #header><strong>{{ category.name }}</strong></template>
+            <a v-for="site in category.sites" :key="site.name" :href="site.url" target="_blank" class="site-link">
+              <div class="site-name">{{ site.name }}</div>
+              <div class="site-desc">{{ site.description }}</div>
+            </a>
+          </el-card>
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      const { createApp, ref, computed } = Vue
+
+      createApp({
+        setup() {
+          const keyword = ref('')
+          const categories = [
+            { name: '开发工具', sites: [
+              { name: 'GitHub', url: 'https://github.com', description: '代码托管平台' },
+              { name: 'Stack Overflow', url: 'https://stackoverflow.com', description: '开发问答社区' },
+              { name: 'Vite', url: 'https://vitejs.dev', description: '前端构建工具' }
+            ]},
+            { name: '学习资源', sites: [
+              { name: 'MDN', url: 'https://developer.mozilla.org', description: 'Web 开发文档' },
+              { name: '掘金', url: 'https://juejin.cn', description: '中文技术社区' },
+              { name: 'Coursera', url: 'https://www.coursera.org', description: '在线课程平台' }
+            ]},
+            { name: '设计灵感', sites: [
+              { name: 'Dribbble', url: 'https://dribbble.com', description: '设计作品展示' },
+              { name: 'Behance', url: 'https://www.behance.net', description: '创意作品平台' },
+              { name: 'Pinterest', url: 'https://www.pinterest.com', description: '图片灵感收藏' }
+            ]},
+            { name: '效率办公', sites: [
+              { name: 'Notion', url: 'https://www.notion.so', description: '笔记协作平台' },
+              { name: 'Canva', url: 'https://www.canva.com', description: '在线设计工具' },
+              { name: 'Google Drive', url: 'https://drive.google.com', description: '云端文件存储' }
+            ]}
+          ]
+
+          const filteredCategories = computed(() => {
+            const q = keyword.value.trim().toLowerCase()
+            if (!q) return categories
+            return categories
+              .map((category) => ({
+                ...category,
+                sites: category.sites.filter((site) =>
+                  site.name.toLowerCase().includes(q) || site.description.toLowerCase().includes(q)
+                )
+              }))
+              .filter((category) => category.sites.length)
+          })
+
+          return { keyword, filteredCategories }
+        }
+      }).use(ElementPlus).mount('#app')
+    </script>
+  </body>
+</html>
